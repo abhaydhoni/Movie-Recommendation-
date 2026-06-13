@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMatch - Movie Recommendation System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons (for UI icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glow elements -->
+    <div class="glow-bg">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="app-header">
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fa-solid fa-film logo-icon"></i>
+                <span class="logo-text">Cine<span class="logo-highlight">Match</span></span>
+            </div>
+            
+            <div class="search-container">
+                <div class="search-box-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="movie-search" placeholder="Search movies to recommend..." autocomplete="off">
+                    <button class="clear-search-btn" id="clear-search" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <!-- Autocomplete suggestions dropdown -->
+                <div class="search-suggestions" id="search-suggestions"></div>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-btn" id="settings-btn" title="Settings">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content container">
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="content-tab">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Similar Movies
+            </button>
+            <button class="tab-btn" data-tab="personalized-tab">
+                <i class="fa-solid fa-sliders"></i> Taste Profile
+            </button>
+            <button class="tab-btn" data-tab="explore-tab">
+                <i class="fa-solid fa-compass"></i> Explore All
+            </button>
+        </nav>
+
+        <!-- Tab Views -->
+        <div class="tab-views-container">
+            <!-- TAB 1: CONTENT-BASED RECOMMENDATIONS -->
+            <section class="tab-view active" id="content-tab">
+                <div id="no-movie-selected" class="empty-state">
+                    <div class="empty-icon-wrapper">
+                        <i class="fa-solid fa-clapperboard"></i>
+                    </div>
+                    <h2>Find Similar Movies</h2>
+                    <p>Search for a movie in the search bar above or choose a popular one below to instantly generate recommendations based on genres, keywords, cast, and director similarity.</p>
+                    <div class="quick-links">
+                        <span class="quick-link-label">Try searching:</span>
+                        <button class="quick-search-tag" data-movie="Avatar">Avatar</button>
+                        <button class="quick-search-tag" data-movie="The Dark Knight">The Dark Knight</button>
+                        <button class="quick-search-tag" data-movie="Inception">Inception</button>
+                        <button class="quick-search-tag" data-movie="Interstellar">Interstellar</button>
+                    </div>
+                </div>
+
+                <div id="recommendation-results" style="display: none;">
+                    <div class="selected-movie-banner">
+                        <div class="selected-movie-info-card">
+                            <div class="selected-poster-wrapper">
+                                <img id="selected-movie-poster" src="" alt="Movie Poster">
+                            </div>
+                            <div class="selected-movie-details">
+                                <span class="badge" id="selected-movie-year">2010</span>
+                                <h1 id="selected-movie-title">Movie Title</h1>
+                                <p class="selected-movie-genres" id="selected-movie-genres">Genre 1, Genre 2</p>
+                                <div class="rating-display">
+                                    <i class="fa-solid fa-star star-filled"></i>
+                                    <span id="selected-movie-rating">8.2</span>
+                                    <span class="rating-count" id="selected-movie-votes">(14,000 votes)</span>
+                                </div>
+                                <p class="selected-movie-overview" id="selected-movie-overview">Movie description/overview goes here.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Recommended For You</h2>
+                        <p class="section-subtitle">Based on similarity scores of content metadata</p>
+                    </div>
+                    <div class="movies-grid" id="similar-movies-grid">
+                        <!-- Movie cards will be dynamically injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PERSONALIZED RECOMMENDATIONS -->
+            <section class="tab-view" id="personalized-tab">
+                <div class="personalized-intro">
+                    <div class="intro-text">
+                        <h2>Build Your Taste Profile</h2>
+                        <p>Rate a few popular movies below. Our recommendation engine will combine the characteristics of your high-rated films and suppress themes from lower-rated ones to generate a tailor-made feed.</p>
+                    </div>
+                    <button class="btn btn-primary" id="generate-personalized-btn" disabled>
+                        <i class="fa-solid fa-arrows-rotate"></i> Generate Recommendations
+                    </button>
+                </div>
+
+                <div class="personalized-container">
+                    <!-- Left Column: Seed rating movies -->
+                    <div class="seed-movies-section">
+                        <div class="subsection-header">
+                            <h3>1. Rate Seed Movies <span class="counter" id="seed-rating-counter">0/3 rated</span></h3>
+                            <button class="text-btn" id="refresh-seed-movies"><i class="fa-solid fa-shuffle"></i> Shuffle Seeds</button>
+                        </div>
+                        <div class="seed-movies-list" id="seed-movies-list">
+                            <!-- Movie items with star rating controls -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Tailored recommendations list -->
+                    <div class="personalized-results-section">
+                        <div class="subsection-header">
+                            <h3>2. Your Personalized Recommendations</h3>
+                        </div>
+                        <div id="personalized-empty-state" class="empty-state mini-empty">
+                            <i class="fa-solid fa-star-half-stroke"></i>
+                            <p>Rate at least 3 movies in the seed list and click "Generate Recommendations" to unlock your custom feed.</p>
+                        </div>
+                        <div class="movies-grid" id="personalized-movies-grid" style="display: none;">
+                            <!-- Personalized recommendation cards -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: EXPLORE MOVIES -->
+            <section class="tab-view" id="explore-tab">
+                <div class="explore-filters">
+                    <div class="genre-filter-wrapper">
+                        <span class="filter-label">Genres:</span>
+                        <div class="genre-tags" id="genre-filters">
+                            <button class="genre-tag active" data-genre="all">All</button>
+                            <!-- Genres will be dynamically loaded -->
+                        </div>
+                    </div>
+                    <div class="sort-filter-wrapper">
+                        <label for="movie-sort">Sort By:</label>
+                        <select id="movie-sort">
+                            <option value="popularity">Popularity</option>
+                            <option value="rating">Rating</option>
+                            <option value="release_year">Release Year (Newest)</option>
+                            <option value="title">Title (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="movies-grid" id="explore-movies-grid">
+                    <!-- All movies list -->
+                </div>
+                
+                <div class="load-more-container">
+                    <button class="btn btn-secondary" id="load-more-btn">Load More Movies</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MOVIE DETAILS MODAL -->
+    <div class="modal-overlay" id="details-modal">
+        <div class="modal-container movie-details-modal">
+            <button class="modal-close" id="close-details-modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-content" id="details-modal-content">
+                <!-- Dynamically populated detail view -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-container settings-modal-card">
+            <button class="modal-close" id="close-settings-modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> Application Settings</h2>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="tmdb-api-key">TMDb API Key</label>
+                    <input type="password" id="tmdb-api-key" placeholder="Enter your TMDb API Key (v3 auth)...">
+                    <p class="setting-help">
+                        This key is used on the server side to fetch real movie posters. It is saved locally in your browser's storage and will not be shared.
+                        <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer">Get a free API key from TMDb <i class="fa-solid fa-up-right-from-square"></i></a>.
+                    </p>
+                </div>
+                <div class="setting-actions">
+                    <button class="btn btn-secondary" id="clear-settings-btn">Reset</button>
+                    <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
